@@ -15,7 +15,7 @@ export default function Intro({ onFinish }: { onFinish: () => void }) {
     const site = document.querySelector<HTMLElement>('.site')!;
     site.inert = true;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const desktop = matchMedia('(pointer: fine) and (min-width: 901px)').matches;
+    const mobile = matchMedia('(pointer: coarse), (max-width: 900px)').matches;
     let worker: Worker | undefined;
     let ended = false;
     let frame = 0;
@@ -33,24 +33,30 @@ export default function Intro({ onFinish }: { onFinish: () => void }) {
       layer.current?.classList.add('opening');
     };
 
-    // The CSS wall may already be visible when the app starts. Count its
-    // displayed time, excluding the wait for the first paint on a cold load.
-    const now = performance.now();
-    const first = performance.getEntriesByName('first-contentful-paint')[0];
-    const started = import.meta.env.DEV ? now : first?.startTime ?? now;
-    const elapsed = Math.max(0, now - started);
-    const opening = desktop ? 1280 : 790;
-    const revealTimer = window.setTimeout(reveal, Math.max(0, opening - elapsed));
-    const endTimer = window.setTimeout(finish, Math.max(0, opening + 1010 - elapsed));
-    if (desktop && elapsed < 630 && typeof canvas.current?.transferControlToOffscreen === 'function') {
+    let revealTimer = 0;
+    let endTimer = 0;
+    const start = () => {
+      if (document.hidden || ended) return;
+      document.removeEventListener('visibilitychange', start);
+      if (root.dataset.intro !== 'play') return finish();
+      // Start on a visible frame so a background tab or a slow network can't consume the intro.
       frame = requestAnimationFrame(() => {
         if (ended || !canvas.current) return;
+        if (reduced.matches) {
+          endTimer = window.setTimeout(finish, 850);
+          return;
+        }
+        const started = performance.now();
+        const opening = mobile ? 1530 : 1280;
+        revealTimer = window.setTimeout(reveal, opening);
+        endTimer = window.setTimeout(finish, opening + 1010);
+        if (typeof canvas.current.transferControlToOffscreen !== 'function') return;
         try {
           worker = new Worker(new URL('../effects/intro.ts', import.meta.url), { type: 'module' });
           const offscreen = canvas.current.transferControlToOffscreen();
           const request: IntroRequest = {
             canvas: offscreen, width: innerWidth, height: innerHeight, dpr: devicePixelRatio,
-            dark: root.dataset.theme === 'dark', started: performance.timeOrigin + started,
+            dark: root.dataset.theme === 'dark', started: performance.timeOrigin + started, mobile,
           };
           worker.onmessage = () => {
             if (!ended && root.dataset.intro === 'play') layer.current?.classList.add('live');
@@ -61,13 +67,14 @@ export default function Intro({ onFinish }: { onFinish: () => void }) {
           worker?.terminate(); // Keep the CSS version if a graphics worker cannot start.
         }
       });
-    }
+    };
+    document.addEventListener('visibilitychange', start);
+    start();
     const skipKey = (event: KeyboardEvent) => {
       if (!['Tab', 'Shift', 'Meta', 'Alt', 'Control'].includes(event.key)) finish();
     };
     window.addEventListener('keydown', skipKey);
     window.addEventListener('wheel', finish, { passive: true });
-    window.addEventListener('touchmove', finish, { passive: true });
     window.addEventListener('hashchange', finish);
     reduced.addEventListener('change', finish);
     return () => {
@@ -77,9 +84,9 @@ export default function Intro({ onFinish }: { onFinish: () => void }) {
       clearTimeout(endTimer);
       cancelAnimationFrame(frame);
       worker?.terminate();
+      document.removeEventListener('visibilitychange', start);
       window.removeEventListener('keydown', skipKey);
       window.removeEventListener('wheel', finish);
-      window.removeEventListener('touchmove', finish);
       window.removeEventListener('hashchange', finish);
       reduced.removeEventListener('change', finish);
     };

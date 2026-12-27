@@ -17,6 +17,8 @@
 }
 .projects { position: relative; padding-block: clamp(32px, 4vw, 56px) var(--section); }
 .project-stack { display: grid; gap: 32px; perspective: 1800px; perspective-origin: 50% 30%; }
+.project-anchor, .project-card { grid-column: 1; }
+.project-anchor { align-self: start; height: 1px; scroll-margin-top: 18px; pointer-events: none; }
 .project-card {
   --progress: 0;
   --line: color-mix(in srgb, var(--fg) 48%, var(--bg));

@@ -101,6 +101,11 @@ function wall(halfW: number, halfH: number) {
       const d = distance(i + 0.5, j + 0.5);
       const a = rnd();
       const b = rnd();
+      // Most tiles on tall screens are plain background, outside both letters.
+      if (i < 0 || j < 0 || i >= COLS || j >= ROWS) {
+        squares.push(x, y, 0, d, a, b, 0);
+        continue;
+      }
       // which of the four corners (counter clockwise from bottom left) are inside a letter
       const c = [[0.25, 0.25], [0.75, 0.25], [0.75, 0.75], [0.25, 0.75]].map(([u, w]) => lit(i + u, j + w));
       const n = c.filter(Boolean).length;
@@ -249,7 +254,7 @@ type Scene = {
   dispose(): void;
 };
 
-function createScene({ canvas, width, height, dpr, dark }: IntroRequest): Scene | null {
+function createScene({ canvas, width, height, dpr, dark, mobile }: IntroRequest): Scene | null {
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power", failIfMajorPerformanceCaveat: true });
   if (!gl) return null;
   const sky = dark ? [0.09, 0.16, 0.23] : [0.92, 0.94, 0.945];
@@ -271,7 +276,7 @@ function createScene({ canvas, width, height, dpr, dark }: IntroRequest): Scene 
     gl.vertexAttribDivisor(at, each);
   };
 
-  const SIZE = 768;
+  const SIZE = mobile ? 512 : 768;
   const shadow = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, shadow);
   gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SIZE, SIZE);
@@ -284,10 +289,10 @@ function createScene({ canvas, width, height, dpr, dark }: IntroRequest): Scene 
   gl.drawBuffers([gl.NONE]);
   const sun = times(flat(7.2, 5.4, 2, 30), look([-7.6, 9.1, 11.4], [0, 0, 0]));
 
-  const scale = Math.min(dpr, 1.25, Math.sqrt(1.05e6 / (width * height)));
+  const scale = Math.min(dpr, 1.25, Math.sqrt((mobile ? 480000 : 1050000) / (width * height)));
   canvas.width = Math.max(1, Math.round(width * scale));
   canvas.height = Math.max(1, Math.round(height * scale));
-  const aspect = Math.min(3.5, Math.max(0.7, width / height));
+  const aspect = Math.min(3.5, Math.max(0.32, width / height));
   const halfH = Math.max(9.4, 12.6 / aspect) / 2;
   const { squares, halves, radius } = wall(...reach(halfH, aspect));
   const far = radius;
@@ -358,17 +363,27 @@ export interface IntroRequest {
   dark: boolean;
   dpr: number;
   started: number;
+  mobile: boolean;
 }
 
 // Compiling the shaders and building the wall must leave the main thread
 // available for Skip, scroll and keyboard input, even on integrated GPUs.
 self.onmessage = ({ data }: MessageEvent<IntroRequest>) => {
+  if (typeof requestAnimationFrame !== 'function') return;
   const scene = createScene(data);
   if (!scene) return;
   const elapsed = () => performance.timeOrigin + performance.now() - data.started;
-  if (elapsed() > 970) return scene.dispose();
+  if (elapsed() > 750) return scene.dispose();
+  const speed = data.mobile ? 510 : 430;
+  let last = -Infinity;
   const draw = () => {
-    const t = Math.min(4.48, Math.max(.22, elapsed() / 430));
+    const now = elapsed();
+    if (data.mobile && now - last < 30) {
+      requestAnimationFrame(draw);
+      return;
+    }
+    last = now;
+    const t = Math.min(4.48, Math.max(.22, now / speed));
     scene.draw(t);
     if (t < 4.48) requestAnimationFrame(draw);
     else scene.dispose();

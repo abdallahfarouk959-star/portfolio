@@ -24,31 +24,35 @@ export default function ProjectCard({ project, index, onOpen }: { project: Proje
   const [width, height] = project.imageSize ?? [1344, 640];
   const short = project.title.split(' – ')[0];
   return (
-    <article
-      id={`work-${project.id}`}
-      className="project-card"
-      style={{ '--bg': project.color, '--fg': project.ink, '--order': index } as CSSProperties}
-      data-glow={project.color}
-    >
-      <header>
-        <h3><button type="button" aria-haspopup="dialog" onClick={onOpen}>{short}</button></h3>
-        <p>{project.kind}</p>
-      </header>
-      <div className="project-info">
-        <ProjectCredit project={project} />
-        <p>{project.desc}</p>
-        <p className="stack-list">{project.tech.join(', ')}</p>
-        <div className="row">
-          <button className="btn" type="button" aria-haspopup="dialog" onClick={onOpen} aria-label={`Details for ${short}`}>Details <Plus size={18} /></button>
-          <ProjectLink project={project} />
+    <>
+      {/* A sticky card has already moved when linked from further down the page. Anchor its grid row instead. */}
+      <span id={`work-${project.id}`} className="project-anchor" style={{ gridRow: index + 1 }} aria-hidden="true" />
+      <article
+        className="project-card"
+        data-project={project.id}
+        style={{ gridRow: index + 1, '--bg': project.color, '--fg': project.ink, '--order': index } as CSSProperties}
+        data-glow={project.color}
+      >
+        <header>
+          <h3><button type="button" aria-haspopup="dialog" onClick={onOpen}>{short}</button></h3>
+          <p>{project.kind}</p>
+        </header>
+        <div className="project-info">
+          <ProjectCredit project={project} />
+          <p>{project.desc}</p>
+          <p className="stack-list">{project.tech.join(', ')}</p>
+          <div className="row">
+            <button className="btn" type="button" aria-haspopup="dialog" onClick={onOpen} aria-label={`Details for ${short}`}>Details <Plus size={18} /></button>
+            <ProjectLink project={project} />
+          </div>
         </div>
-      </div>
-      <a className="project-media" href={project.link} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${short}`}>
-        <picture>
-          <source media="(max-width: 700px)" srcSet={project.preview} />
-          <img src={project.image} width={width} height={height} alt={`${short} preview`} loading="lazy" decoding="async" />
-        </picture>
-      </a>
-    </article>
+        <a className="project-media" href={project.link} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${short}`}>
+          <picture>
+            <source media="(max-width: 700px)" srcSet={project.preview} />
+            <img src={project.image} width={width} height={height} alt={`${short} preview`} loading="lazy" decoding="async" />
+          </picture>
+        </a>
+      </article>
+    </>
   );
 }

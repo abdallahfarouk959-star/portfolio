@@ -23,17 +23,23 @@
           document.documentElement.dataset.theme = 'dark';
           document.querySelector('meta[name="theme-color"]').content = '#152a3c';
         }
-        if (!location.hash && !sessionStorage.getItem('af-intro') &&
-            !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          document.documentElement.dataset.intro = 'play';
-          sessionStorage.setItem('af-intro', '1');
-          // Let visitors skip a prerendered intro before the app script is ready.
-          addEventListener('click', e => {
-            if (e.target.closest('.intro')) delete document.documentElement.dataset.intro;
-          }, { once: true });
-          setTimeout(() => delete document.documentElement.dataset.intro, 3500);
-        }
       } catch {}
+      // Replay on home visits, including reloads in the same tab. Deep links go straight to their section.
+      const home = !location.hash || location.hash === '#hero';
+      const mobile = matchMedia('(pointer: coarse), (max-width: 900px)').matches;
+      if (home && (mobile || !matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        const root = document.documentElement;
+        root.dataset.intro = 'play';
+        addEventListener('click', e => {
+          if (e.target.closest('.intro')) delete root.dataset.intro;
+        }, { once: true });
+        // If the app bundle fails, never leave the page behind the intro.
+        setTimeout(() => {
+          if (!document.hidden && !document.querySelector('.site')?.inert && root.dataset.intro === 'play') {
+            delete root.dataset.intro;
+          }
+        }, 5000);
+      }
     </script>
   </head>
   <body>
