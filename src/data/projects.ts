@@ -1,11 +1,22 @@
-import { Project } from '../types';
-import bestProject from '../assets/Projects/Best-Project.png';
-import janeDoe from '../assets/Projects/Jane-Doe.png';
-import ePlantShopping from '../assets/Projects/E-PlantShopping.png';
-import moxxApp from '../assets/Projects/NewMoxxAPP.png';
-import Stelliar from '../assets/Projects/Stellair.png';
-import InstaClone from '../assets/Projects/InstaClone.png';
-import egyptHoliday from '../assets/Projects/Egypt Holidays Aswan.png';
+import type { Project } from '../types';
+import aswan from '../assets/web/projects/aswan.webp';
+import aswanSmall from '../assets/web/projects/aswan-sm.webp';
+import etqan from '../assets/web/projects/etqan.webp';
+import etqanSmall from '../assets/web/projects/etqan-sm.webp';
+import dawai from '../assets/web/projects/dawai.webp';
+import dawaiSmall from '../assets/web/projects/dawai-sm.webp';
+import stellaris from '../assets/web/projects/stellaris.webp';
+import stellarisSmall from '../assets/web/projects/stellaris-sm.webp';
+import moxx from '../assets/web/projects/moxx.webp';
+import moxxSmall from '../assets/web/projects/moxx-sm.webp';
+import instaclone from '../assets/web/projects/instaclone.webp';
+import instacloneSmall from '../assets/web/projects/instaclone-sm.webp';
+import plant from '../assets/web/projects/plant.webp';
+import plantSmall from '../assets/web/projects/plant-sm.webp';
+import portfolio from '../assets/web/projects/portfolio.webp';
+import portfolioSmall from '../assets/web/projects/portfolio-sm.webp';
+
+const aoNexus = { name: 'AO Nexus', url: 'https://team-portfolio-sigma.vercel.app/' };
 
 export const PROJECTS: Project[] = [
   {
@@ -26,7 +37,44 @@ export const PROJECTS: Project[] = [
       "React Datepicker",
     ],
     link: "https://egyptholidaysaswan.com/",
-    image: egyptHoliday,
+    id: "aswan",
+    image: aswan,
+    preview: aswanSmall,
+    kind: "Luxury Nile Cruises & Tours",
+    color: "#f1dec3",
+    ink: "#29231b",
+  },
+  {
+    title: "ETQAN – University Exam Platform",
+    desc: "An Arabic study platform where university students can browse course materials, practice past exams, and review their answers.",
+    fullDesc:
+      "I worked with AO Nexus on ETQAN (إتقان), a study and exam platform for university students. Students can try a practice exam as guests or sign in to track their results. The exam interface supports six question formats, from multiple choice to essays, and saves answers locally if the connection drops. Supabase handles accounts and grading, while Cloudflare Workers serve course files from private R2 storage. KaTeX keeps mathematical notation readable alongside Arabic text.",
+    tech: ["React 19", "TypeScript", "Vite", "Tailwind CSS", "Supabase", "PostgreSQL", "Cloudflare Workers", "R2", "KaTeX"],
+    link: "https://etqan.etqan-ao.workers.dev/",
+    id: "etqan",
+    credit: aoNexus,
+    image: etqan,
+    preview: etqanSmall,
+    imageSize: [1280, 607],
+    kind: "University Exam Platform",
+    color: "#cfe4ff",
+    ink: "#0c284b",
+  },
+  {
+    title: "Dawaii – Egyptian Medicine Directory",
+    desc: "An Arabic medicine directory for Egypt with price comparisons, product information, and a map of nearby pharmacies.",
+    fullDesc:
+      "I worked with AO Nexus on Dawaii (دوائي), contributing to the Arabic interface and mobile navigation. Users can search by Arabic or English product name, active ingredient, or barcode. Product pages show listed prices and safety warnings, and let users compare products by ingredient, strength, and dosage form. The React interface connects to a FastAPI catalog through typed requests, and a Leaflet map helps users locate nearby pharmacies.",
+    tech: ["React", "TypeScript", "Vite", "Tailwind CSS", "FastAPI", "SQLAlchemy", "SQLite", "Supabase", "Leaflet"],
+    link: "https://dawai-ivory.vercel.app/",
+    id: "dawai",
+    credit: aoNexus,
+    image: dawai,
+    preview: dawaiSmall,
+    imageSize: [1280, 720],
+    kind: "Egyptian Medicine Directory",
+    color: "#d7e8de",
+    ink: "#163b31",
   },
   {
     title: "Stellaris – Space Command Terminal",
@@ -43,7 +91,12 @@ export const PROJECTS: Project[] = [
       "NASA API",
     ],
     link: "https://stellaris-v.vercel.app/",
-    image: Stelliar,
+    id: "stellaris",
+    image: stellaris,
+    preview: stellarisSmall,
+    kind: "Space Command Terminal",
+    color: "#13152e",
+    ink: "#eceaff",
   },
   {
     title: "Moxx Movie App",
@@ -52,7 +105,12 @@ export const PROJECTS: Project[] = [
       "A feature-rich movie application that allows users to explore trending films and TV shows. It features a responsive layout, dynamic search functionality, and seamless integration with movie APIs to provide real-time updates.",
     tech: ["React", "API Integration", "Tailwind CSS", "Framer Motion"],
     link: "https://movie-app-sigma-navy-81.vercel.app/",
-    image: moxxApp,
+    id: "moxx",
+    image: moxx,
+    preview: moxxSmall,
+    kind: "Cinema & TV discovery",
+    color: "#f3c8bb",
+    ink: "#321e21",
   },
   {
     title: "InstaClone Full-Stack",
@@ -61,7 +119,12 @@ export const PROJECTS: Project[] = [
       "A complete social media experience featuring Google Authentication, image uploads with progress tracking via Firebase Storage, infinite scrolling, real-time likes/comments, and a fully responsive profile grid.",
     tech: ["React", "Firebase", "Tailwind CSS", "Framer Motion", "TypeScript"],
     link: "https://insta-clone-gules-phi.vercel.app/",
-    image: InstaClone,
+    id: "instaclone",
+    image: instaclone,
+    preview: instacloneSmall,
+    kind: "Real-time social platform",
+    color: "#182b3b",
+    ink: "#edf6fa",
   },
   {
     title: "E-Plant Shopping",
@@ -70,7 +133,12 @@ export const PROJECTS: Project[] = [
       "Paradise Nursery features dynamic product cataloging and a real-time shopping cart system.",
     tech: ["React", "JavaScript", "CSS"],
     link: "https://abdallahfarouk959-star.github.io/e-plantShopping/",
-    image: ePlantShopping,
+    id: "plant",
+    image: plant,
+    preview: plantSmall,
+    kind: "E-commerce",
+    color: "#d6e4cd",
+    ink: "#19291c",
   },
   {
     title: "Advanced Portfolio",
@@ -79,6 +147,11 @@ export const PROJECTS: Project[] = [
       "Represents strong implementation of front-end fundamentals and UI/UX consistency.",
     tech: ["HTML", "CSS", "JavaScript"],
     link: "https://abdallahfarouk959-star.github.io/Your-Name---Portfolio/",
-    image: bestProject,
+    id: "portfolio",
+    image: portfolio,
+    preview: portfolioSmall,
+    kind: "Personal website",
+    color: "#d2e2f6",
+    ink: "#101e32",
   },
 ];

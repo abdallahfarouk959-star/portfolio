@@ -1,72 +1,54 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { ExternalLink } from 'lucide-react';
-import { Project } from '../types';
+import type { CSSProperties, MouseEventHandler } from 'react';
+import { ArrowUpRight, Plus, UsersRound } from 'lucide-react';
+import type { Project } from '../types';
 
-const ProjectCard = ({ project }: { project: Project }) => {
-  const [showDetails, setShowDetails] = useState(false);
-
+export function ProjectLink({ project, className = 'btn line' }: { project: Project; className?: string }) {
   return (
-    <motion.div 
-      layout
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      className="glass-card rounded-2xl overflow-hidden group"
-    >
-      <a href={project.link} target="_blank" rel="noopener noreferrer" className="relative h-48 overflow-hidden block">
-        <img 
-          src={project.image} 
-          alt={project.title} 
-          loading="lazy"
-          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-          referrerPolicy="no-referrer"
-        />
-        <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-          <span className="bg-white text-black p-3 rounded-full hover:bg-accent hover:text-white transition-colors">
-            <ExternalLink size={20} />
-          </span>
-        </div>
-      </a>
-      <div className="p-6">
-        <div className="flex justify-between items-start mb-3">
-          <a href={project.link} target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors">
-            <h3 className="text-xl font-bold">{project.title}</h3>
-          </a>
-          <div className="flex gap-2">
-            {project.tech.slice(0, 2).map(t => (
-              <span key={t} className="text-[10px] uppercase tracking-wider bg-white/5 px-2 py-1 rounded border border-white/10">
-                {t}
-              </span>
-            ))}
-          </div>
-        </div>
-        <p className="text-gray-400 text-sm mb-4">{project.desc}</p>
-        
-        <button 
-          onClick={() => setShowDetails(!showDetails)}
-          className="text-accent text-xs font-bold flex items-center gap-1 hover:underline"
-        >
-          {showDetails ? 'LESS INFO' : 'MORE INFO'}
-        </button>
-
-        <AnimatePresence>
-          {showDetails && (
-            <motion.div 
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="overflow-hidden"
-            >
-              <p className="pt-4 text-sm text-gray-300 border-t border-white/5 mt-4">
-                {project.fullDesc}
-              </p>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </motion.div>
+    <a className={className} href={project.link} target="_blank" rel="noopener noreferrer" aria-label={`Open site for ${project.title} in a new tab`}>
+      Open site <ArrowUpRight size={18} aria-hidden="true" />
+    </a>
   );
-};
+}
 
-export default ProjectCard;
+export function ProjectCredit({ project }: { project: Project }) {
+  const { credit } = project;
+  if (!credit) return null;
+  return (
+    <a className="project-credit" href={credit.url} target="_blank" rel="noopener noreferrer" aria-label={`Built with ${credit.name} — open the team portfolio in a new tab`}>
+      <UsersRound size={19} aria-hidden="true" /> Built with {credit.name} <ArrowUpRight size={16} aria-hidden="true" />
+    </a>
+  );
+}
+
+export default function ProjectCard({ project, index, onOpen }: { project: Project; index: number; onOpen: MouseEventHandler<HTMLButtonElement> }) {
+  const [width, height] = project.imageSize ?? [1344, 640];
+  const short = project.title.split(' – ')[0];
+  return (
+    <article
+      id={`work-${project.id}`}
+      className="project-card"
+      style={{ '--bg': project.color, '--fg': project.ink, '--order': index } as CSSProperties}
+      data-glow={project.color}
+    >
+      <header>
+        <h3><button type="button" aria-haspopup="dialog" onClick={onOpen}>{short}</button></h3>
+        <p>{project.kind}</p>
+      </header>
+      <div className="project-info">
+        <ProjectCredit project={project} />
+        <p>{project.desc}</p>
+        <p className="stack-list">{project.tech.join(', ')}</p>
+        <div className="row">
+          <button className="btn" type="button" aria-haspopup="dialog" onClick={onOpen} aria-label={`Details for ${short}`}>Details <Plus size={18} /></button>
+          <ProjectLink project={project} />
+        </div>
+      </div>
+      <a className="project-media" href={project.link} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${short}`}>
+        <picture>
+          <source media="(max-width: 700px)" srcSet={project.preview} />
+          <img src={project.image} width={width} height={height} alt={`${short} preview`} loading="lazy" decoding="async" />
+        </picture>
+      </a>
+    </article>
+  );
+}

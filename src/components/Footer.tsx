@@ -1,9 +1,19 @@
-const Footer = () => (
-  <footer className="py-12 px-6 border-t border-white/5 text-center">
-    <p className="text-gray-500 text-sm">
-      © {new Date().getFullYear()} Abdallah M Farouk. Crafted with React & Passion.
-    </p>
-  </footer>
-);
+import { ArrowUp } from 'lucide-react';
+import { navigation, profile } from '../data/profile';
+import Resume from './Resume';
 
-export default Footer;
+export default function Footer() {
+  return (
+    <footer className="footer">
+      <div className="wrap footer-meta">
+        <p className="quiet">© {new Date().getFullYear()} Abdallah M Farouk. Crafted with React & Passion.</p>
+        <nav aria-label="Footer">
+          {navigation.map(({ id, label }) => <a key={id} href={`#${id}`}>{label}</a>)}
+          <Resume className="resume-link" />
+          <a href="#hero" aria-label="Back to top"><ArrowUp size={21} /></a>
+        </nav>
+      </div>
+      <p className="signature" aria-hidden="true"><span>{profile.first}</span>{' '}<span>{profile.last}</span></p>
+    </footer>
+  );
+}

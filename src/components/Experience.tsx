@@ -1,61 +1,64 @@
-import { Briefcase, Calendar, MapPin } from 'lucide-react';
-import { motion } from 'motion/react';
+import { ArrowUpRight, ChevronDown, GraduationCap, BriefcaseBusiness } from 'lucide-react';
+import { achievements, currentRoles, internshipDetails as internship } from '../data/profile';
 
-const Experience = () => {
-  const internshipDetails = {
-    role: "Front-End Development Intern",
-    company: "Codveda Technologies",
-    location: "Remote",
-    duration: "June 2026 – July 2026",
-    milestones: [
-      "Architected and deployed 'Stellaris', a monolithic production-ready Space Explorer Terminal solving 3 progressive internship levels.",
-      "Engineered dynamic user interfaces utilizing React.js and TypeScript, prioritizing state persistence and modular component design.",
-      "Integrated NASA REST APIs to stream live spatial imagery and handled complex asynchronous error states gracefully.",
-      "Optimized performance using Google Lighthouse audits, compressing asset payloads and creating customized WebGL boundaries to maximize frames-per-second."
-    ]
-  };
-
+export default function Experience() {
   return (
-    <motion.section 
-      id="experience" 
-      className="py-24 px-6"
-      initial={{ opacity: 0, y: 50 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.6 }}
-    >
-      <div className="max-w-4xl mx-auto">
-        <div className="mb-16 text-center">
-          <h2 className="text-3xl font-bold mb-4">Work Experience</h2>
-          <p className="text-gray-500">My professional journey and internship milestones.</p>
-        </div>
-
-        <div className="bg-white/[0.03] backdrop-blur-md border border-white/10 rounded-2xl p-8 shadow-xl hover:border-accent/50 transition-all duration-300">
-          <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
-            <div>
-              <h3 className="text-2xl font-semibold text-white flex items-center gap-2">
-                <Briefcase className="text-accent w-6 h-6" /> {internshipDetails.role}
-              </h3>
-              <p className="text-lg text-accent font-medium mt-1">{internshipDetails.company}</p>
+    <>
+      <section id="experience" className="wrap experience" aria-labelledby="experience-title">
+        <h2 id="experience-title">Education & experience</h2>
+        <div className="sheets">
+          {currentRoles.map(({ company, logo, role, description, duration, location }) => (
+            <article key={company} className="sheet">
+              <p className="quiet"><img className="organization-logo" src={logo} alt="" width="36" height="36" />{company}</p>
+              <h3>{role}</h3>
+              <p>{description}</p>
+              <div className="period">
+                <p>{duration}</p>
+                <p className="quiet">{location}</p>
+              </div>
+            </article>
+          ))}
+          <article className="sheet" id="education">
+            <p className="quiet"><GraduationCap size={22} /> Bachelor’s Degree</p>
+            <h3>Computer Science and Information</h3>
+            <a href="https://www.eelu.edu.eg/" target="_blank" rel="noopener noreferrer">Egyptian E-Learning University (EELU) <ArrowUpRight size={18} /></a>
+            <div className="period">
+              <p>September 2025 – Present</p>
+              <p className="quiet">Aswan, Egypt</p>
             </div>
-            <div className="flex flex-col text-sm text-gray-400 gap-1 md:items-end">
-              <span className="flex items-center gap-1"><Calendar className="w-4 h-4" /> {internshipDetails.duration}</span>
-              <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> {internshipDetails.location}</span>
+          </article>
+          <article className="sheet">
+            <p className="quiet"><BriefcaseBusiness size={21} /> {internship.company}</p>
+            <h3>{internship.role}</h3>
+            <details>
+              <summary>Internship milestones <ChevronDown size={18} /></summary>
+              <ul>{internship.milestones.map(item => <li key={item}>{item}</li>)}</ul>
+            </details>
+            <div className="period">
+              <p>{internship.duration}</p>
+              <p className="quiet">{internship.location}</p>
             </div>
-          </div>
-
-          <ul className="space-y-4 text-gray-300 list-none pl-0">
-            {internshipDetails.milestones.map((bullet, idx) => (
-              <li key={idx} className="flex items-start gap-3">
-                <span className="text-accent mt-1.5">•</span>
-                <span>{bullet}</span>
-              </li>
-            ))}
-          </ul>
+          </article>
         </div>
-      </div>
-    </motion.section>
+      </section>
+      <section id="achievements" className="wrap awards section" aria-labelledby="awards-title">
+        <h2 id="awards-title">Achievements</h2>
+        <div className="honors">
+          {achievements.map(({ rank, title, event, text, projectId }) => (
+            <article key={title}>
+              <span className="medal">{rank}<small>place</small></span>
+              <div>
+                <h3>{title}</h3>
+                <p className="organizer">{event}</p>
+                <p className="quiet">{text}</p>
+                {projectId && (
+                  <a className="award-project" href={`#work-${projectId}`}>View project <ArrowUpRight size={17} aria-hidden="true" /></a>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </>
   );
-};
-
-export default Experience;
+}

@@ -1,66 +1,76 @@
-import { motion } from 'motion/react';
-import { ChevronRight, Download } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { ArrowDownRight } from 'lucide-react';
+import { profile } from '../data/profile';
+import photo from '../assets/web/abdallah-1020.webp';
+import mobilePhoto from '../assets/web/abdallah-660.webp';
+import Resume from './Resume';
 
-const Hero = ({ image }: { image: string }) => (
-  <section id="hero" className="min-h-screen flex items-center pt-20 px-6">
-    <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center">
-      <motion.div
-        initial={{ opacity: 0, x: -50 }}
-        whileInView={{ opacity: 1, x: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8 }}
-      >
-        <h2 className="text-accent font-semibold tracking-widest mb-4">FULL-STACK DEVELOPER</h2>
-        <h1 className="text-5xl md:text-7xl font-extrabold mb-6 leading-tight">
-          Hi, I'm <br />
-          <span className="text-gradient">Abdallah Farouk</span>
-        </h1>
-        <p className="text-gray-400 text-lg mb-8 max-w-lg">
-          Full-Stack Developer crafting scalable web applications, interactive 3D experiences, and clean digital solutions. Focused on performance, modern architecture, and exceptional user experience.
-        </p>
-        <div className="flex flex-wrap gap-4">
-          <a
-            href="#projects"
-            className="bg-accent hover:bg-red-600 px-8 py-3 rounded-full font-bold transition-all flex items-center gap-2"
-          >
-            View Projects <ChevronRight size={18} />
-          </a>
-          <a
-            href="/Abdallah_Mohamed_Farouk_Resume.pdf"
-            download="Abdallah_Mohamed_Farouk_Resume.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="border border-white/20 hover:border-accent hover:text-accent px-8 py-3 rounded-full font-bold transition-all flex items-center gap-2 text-white"
-          >
-            Resume <Download size={18} />
-          </a>
-        </div>
+export default function Hero() {
+  const hero = useRef<HTMLElement>(null);
+  const portrait = useRef<HTMLDivElement>(null);
 
-      </motion.div>
+  useEffect(() => {
+    const el = hero.current!;
+    const figure = portrait.current!;
+    const layers = [figure, ...el.querySelectorAll<HTMLElement>('[data-text]')];
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0, timer = 0, x = 0, y = 0;
+    const restore = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      if (el.dataset.reveal) delete el.dataset.reveal;
+    };
+    const paint = () => {
+      frame = 0;
+      const boxes = layers.map(node => node.getBoundingClientRect());
+      layers.forEach((node, i) => {
+        node.style.setProperty('--px', `${x - boxes[i].left}px`);
+        node.style.setProperty('--py', `${y - boxes[i].top}px`);
+      });
+      el.dataset.reveal = 'true';
+    };
+    const move = (e: PointerEvent) => {
+      if (calm.matches || (e.target as Element).closest('a')) return;
+      x = e.clientX;
+      y = e.clientY;
+      frame ||= requestAnimationFrame(paint);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(restore, e.pointerType === 'touch' ? 640 : 380);
+    };
+    el.addEventListener('pointermove', move, { passive: true });
+    el.addEventListener('pointerdown', move, { passive: true });
+    const leave = (event: PointerEvent) => { if (event.pointerType === 'mouse') restore(); };
+    el.addEventListener('pointerleave', leave);
+    window.addEventListener('scroll', restore, { passive: true });
+    return () => {
+      restore();
+      window.clearTimeout(timer);
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerdown', move);
+      el.removeEventListener('pointerleave', leave);
+      window.removeEventListener('scroll', restore);
+    };
+  }, []);
 
-      <motion.div
-        initial={{ opacity: 0, scale: 0.8 }}
-        whileInView={{ opacity: 1, scale: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8 }}
-        className="relative"
-      >
-        <div className="w-full aspect-square rounded-full overflow-hidden border-4 border-accent/20 p-4">
-          <div className="w-full h-full rounded-full overflow-hidden bg-accent/10">
-            <img
-              src={image}
-              alt="Abdallah"
-              className="w-full h-full object-cover transition-all duration-500"
-              referrerPolicy="no-referrer"
-            />
-          </div>
-        </div>
-        {/* Decorative elements */}
-        <div className="absolute -top-4 -right-4 w-24 h-24 bg-accent/10 rounded-full blur-3xl" />
-        <div className="absolute -bottom-4 -left-4 w-32 h-32 bg-accent/20 rounded-full blur-3xl" />
-      </motion.div>
-    </div>
-  </section>
-);
-
-export default Hero;
+  return (
+    <section className="hero terrain" id="hero" data-tone="paper" ref={hero} aria-labelledby="name">
+      <h1 id="name" className="hero-title">
+        <span className="first" data-text={profile.first}>{profile.first}</span>{' '}
+        <span className="last" data-text={profile.last}>{profile.last}</span>
+      </h1>
+      <p className="role">{profile.role}</p>
+      <div className="portrait" ref={portrait}>
+        <picture>
+          <source media="(max-width: 700px)" srcSet={mobilePhoto} />
+          <img src={photo} width="1020" height="920" alt={`${profile.fullName} smiling at a microphone`} fetchPriority="high" />
+        </picture>
+        <span className="circuit" aria-hidden="true" />
+      </div>
+      <p className="pitch">{profile.introduction}</p>
+      <div className="hero-actions">
+        <a className="btn" href="#projects">See my work <ArrowDownRight size={19} aria-hidden="true" /></a>
+        <Resume />
+      </div>
+    </section>
+  );
+}

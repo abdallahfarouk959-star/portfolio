@@ -1,26 +1,89 @@
-import ProjectCard from "./ProjectCard";
-import { Project } from "../types";
+import { useEffect, useRef, useState } from 'react';
+import { PROJECTS } from '../data/projects';
+import ProjectCard, { ProjectCredit, ProjectLink } from './ProjectCard';
+import Dialog from './Dialog';
 
-const Projects = ({ projects }: { projects: Project[] }) => {
+const featured = PROJECTS.slice(0, 6);
+const more = PROJECTS.slice(featured.length);
+
+export default function Projects() {
+  const stack = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState<number | null>(null);
+  const open = (button: HTMLButtonElement, next: number) => {
+    button.focus({ preventScroll: true });
+    setIndex(next);
+  };
+  const selected = index === null ? null : PROJECTS[index];
+
+  useEffect(() => {
+    const el = stack.current!;
+    const panels = [...el.querySelectorAll<HTMLElement>('.project-card')];
+    const media = matchMedia('(min-width: 981px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)');
+    let frame = 0;
+    const draw = () => {
+      frame = 0;
+      const tops = panels.map(panel => panel.getBoundingClientRect().top);
+      panels.slice(0, -1).forEach((card, i) => {
+        const value = media.matches ? Math.min(1, Math.max(0, (innerHeight * .9 - tops[i + 1]) / (innerHeight * .9 - 140))) : 0;
+        const progress = value.toFixed(3);
+        if (card.style.getPropertyValue('--progress') !== progress) card.style.setProperty('--progress', progress);
+      });
+    };
+    const ask = () => { frame ||= requestAnimationFrame(draw); };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { draw(); window.addEventListener('scroll', ask, { passive: true }); }
+      else window.removeEventListener('scroll', ask);
+    });
+    observer.observe(el);
+    window.addEventListener('resize', ask);
+    media.addEventListener('change', ask);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', ask);
+      window.removeEventListener('scroll', ask);
+      media.removeEventListener('change', ask);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
   return (
-    <section id="projects" className="py-24 px-6 bg-white/[0.02]">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex justify-between items-end mb-16">
-          <div>
-            <h2 className="text-3xl font-bold mb-4">Featured Work</h2>
-            <p className="text-gray-500">
-              A selection of my recent Full-Stack projects.
-            </p>
-          </div>
-        </div>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {projects.map((project) => (
-            <ProjectCard key={project.title} project={project} />
-          ))}
-        </div>
+    <section className="projects wrap" id="projects" aria-labelledby="projects-title">
+      <h2 id="projects-title" className="sr">Featured work</h2>
+      <div className="project-stack" ref={stack}>
+        {featured.map((project, i) => <ProjectCard key={project.id} project={project} index={i} onOpen={event => open(event.currentTarget, i)} />)}
       </div>
+      <div className="more-builds">
+        <h2>More builds</h2>
+        {more.map((project, i) => (
+          <article id={`work-${project.id}`} key={project.id}>
+            <div>
+              <h3>{project.title}</h3>
+              <p className="quiet">{project.desc}</p>
+            </div>
+            <div className="more-actions">
+              <button type="button" aria-haspopup="dialog" onClick={event => open(event.currentTarget, i + featured.length)} aria-label={`Details for ${project.title}`}>Details</button>
+              <ProjectLink project={project} className="more-link" />
+            </div>
+            <button type="button" className="thumb" aria-haspopup="dialog" onClick={event => open(event.currentTarget, i + featured.length)} aria-label={`View ${project.title}`}>
+              <img src={project.preview} alt="" loading="lazy" decoding="async" width="700" height="330" />
+            </button>
+          </article>
+        ))}
+      </div>
+      {index !== null && selected && (
+        <Dialog kind="Project" index={index} count={PROJECTS.length} onClose={() => setIndex(null)} onChange={setIndex}>
+          <div className="case-study" key={selected.id}>
+            <h3 id="dialog-name">{selected.title}</h3>
+            <ProjectCredit project={selected} />
+            <a href={selected.link} target="_blank" rel="noopener noreferrer">
+              <img src={selected.image} alt={`View ${selected.title}`} />
+            </a>
+            <p>{selected.fullDesc}</p>
+            <ul>{selected.tech.map(tool => <li key={tool}>{tool}</li>)}</ul>
+            <ProjectLink project={selected} className="btn" />
+          </div>
+        </Dialog>
+      )}
     </section>
   );
-};
-
-export default Projects;
+}

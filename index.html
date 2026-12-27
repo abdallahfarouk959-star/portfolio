@@ -1,23 +1,51 @@
 <!doctype html>
 <html lang="en">
-
-<head>
+  <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="./src/assets/profile.svg" />
-    <meta name="theme-color" content="#b74b4b">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Abdallah M Farouk | Portfolio</title>
-    <meta name="description" content="Front-End Developer portfolio of Abdallah M Farouk. Specializing in React, TypeScript, and modern web development." />
+    <meta name="theme-color" content="#e8edf0" />
+    <link rel="icon" type="image/svg+xml" href="./src/assets/profile.svg" />
+    <title>Abdallah Farouk | Full-Stack Developer</title>
+    <meta name="description" content="Full-Stack Developer and Computer Science student in Aswan, Egypt. Explore Abdallah Farouk’s React, TypeScript and interactive 3D projects, experience and awards." />
     <meta name="author" content="Abdallah M Farouk" />
-    <meta property="og:title" content="Abdallah M Farouk - Front-End Developer" />
-    <meta property="og:description" content="Modern Front-End Developer portfolio showcasing projects, skills, and certifications." />
+    <meta property="og:title" content="Abdallah Farouk | Full-Stack Developer" />
+    <meta property="og:description" content="Web applications, interactive 3D experiences and client projects by Abdallah Farouk." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://abdallahfarouk959-star.github.io/portfolio/" />
-</head>
-
-<body>
+    <meta property="og:image" content="https://abdallahfarouk959-star.github.io/portfolio/preview.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Abdallah Farouk, Full-Stack Developer" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      try {
+        if (localStorage.getItem('af-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="theme-color"]').content = '#152a3c';
+        }
+        if (!location.hash && !sessionStorage.getItem('af-intro') &&
+            !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.dataset.intro = 'play';
+          sessionStorage.setItem('af-intro', '1');
+          // Let visitors skip a prerendered intro before the app script is ready.
+          addEventListener('click', e => {
+            if (e.target.closest('.intro')) delete document.documentElement.dataset.intro;
+          }, { once: true });
+          setTimeout(() => delete document.documentElement.dataset.intro, 3500);
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
     <div id="root"></div>
+    <noscript>
+      <style>
+        .menu-toggle, .theme-toggle, .project-info button, .more-actions button, .copy, .project-form, .disclosure { display: none !important }
+        .contact-columns { display: block }
+        .project-card h3 button, .thumb { pointer-events: none }
+        .gallery li[hidden] { display: flex }
+      </style>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
-</body>
-
+  </body>
 </html>
