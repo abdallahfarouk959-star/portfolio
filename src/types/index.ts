@@ -8,6 +8,7 @@ export interface Project {
   tech: string[];
   link: string;
   image: string;
+  clip: string;
   preview: string;
   color: string;
   ink: string;

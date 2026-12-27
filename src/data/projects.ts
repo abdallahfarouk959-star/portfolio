@@ -1,18 +1,26 @@
 import type { Project } from '../types';
+import aswanClip from '../assets/web/projects/aswan.mp4';
 import aswan from '../assets/web/projects/aswan.webp';
 import aswanSmall from '../assets/web/projects/aswan-sm.webp';
+import etqanClip from '../assets/web/projects/etqan.mp4';
 import etqan from '../assets/web/projects/etqan.webp';
 import etqanSmall from '../assets/web/projects/etqan-sm.webp';
+import dawaiClip from '../assets/web/projects/dawai.mp4';
 import dawai from '../assets/web/projects/dawai.webp';
 import dawaiSmall from '../assets/web/projects/dawai-sm.webp';
+import stellarisClip from '../assets/web/projects/stellaris.mp4';
 import stellaris from '../assets/web/projects/stellaris.webp';
 import stellarisSmall from '../assets/web/projects/stellaris-sm.webp';
+import moxxClip from '../assets/web/projects/moxx.mp4';
 import moxx from '../assets/web/projects/moxx.webp';
 import moxxSmall from '../assets/web/projects/moxx-sm.webp';
+import instacloneClip from '../assets/web/projects/instaclone.mp4';
 import instaclone from '../assets/web/projects/instaclone.webp';
 import instacloneSmall from '../assets/web/projects/instaclone-sm.webp';
+import plantClip from '../assets/web/projects/plant.mp4';
 import plant from '../assets/web/projects/plant.webp';
 import plantSmall from '../assets/web/projects/plant-sm.webp';
+import portfolioClip from '../assets/web/projects/portfolio.mp4';
 import portfolio from '../assets/web/projects/portfolio.webp';
 import portfolioSmall from '../assets/web/projects/portfolio-sm.webp';
 
@@ -39,6 +47,7 @@ export const PROJECTS: Project[] = [
     link: "https://egyptholidaysaswan.com/",
     id: "aswan",
     image: aswan,
+    clip: aswanClip,
     preview: aswanSmall,
     kind: "Luxury Nile Cruises & Tours",
     color: "#f1dec3",
@@ -54,8 +63,8 @@ export const PROJECTS: Project[] = [
     id: "etqan",
     credit: aoNexus,
     image: etqan,
+    clip: etqanClip,
     preview: etqanSmall,
-    imageSize: [1280, 607],
     kind: "University Exam Platform",
     color: "#cfe4ff",
     ink: "#0c284b",
@@ -70,8 +79,9 @@ export const PROJECTS: Project[] = [
     id: "dawai",
     credit: aoNexus,
     image: dawai,
+    clip: dawaiClip,
     preview: dawaiSmall,
-    imageSize: [1280, 720],
+    imageSize: [1008, 568],
     kind: "Egyptian Medicine Directory",
     color: "#d7e8de",
     ink: "#163b31",
@@ -93,6 +103,7 @@ export const PROJECTS: Project[] = [
     link: "https://stellaris-v.vercel.app/",
     id: "stellaris",
     image: stellaris,
+    clip: stellarisClip,
     preview: stellarisSmall,
     kind: "Space Command Terminal",
     color: "#13152e",
@@ -107,6 +118,7 @@ export const PROJECTS: Project[] = [
     link: "https://movie-app-sigma-navy-81.vercel.app/",
     id: "moxx",
     image: moxx,
+    clip: moxxClip,
     preview: moxxSmall,
     kind: "Cinema & TV discovery",
     color: "#f3c8bb",
@@ -121,6 +133,7 @@ export const PROJECTS: Project[] = [
     link: "https://insta-clone-gules-phi.vercel.app/",
     id: "instaclone",
     image: instaclone,
+    clip: instacloneClip,
     preview: instacloneSmall,
     kind: "Real-time social platform",
     color: "#182b3b",
@@ -135,6 +148,7 @@ export const PROJECTS: Project[] = [
     link: "https://abdallahfarouk959-star.github.io/e-plantShopping/",
     id: "plant",
     image: plant,
+    clip: plantClip,
     preview: plantSmall,
     kind: "E-commerce",
     color: "#d6e4cd",
@@ -149,6 +163,7 @@ export const PROJECTS: Project[] = [
     link: "https://abdallahfarouk959-star.github.io/Your-Name---Portfolio/",
     id: "portfolio",
     image: portfolio,
+    clip: portfolioClip,
     preview: portfolioSmall,
     kind: "Personal website",
     color: "#d2e2f6",

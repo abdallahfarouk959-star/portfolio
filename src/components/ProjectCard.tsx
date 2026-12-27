@@ -1,6 +1,7 @@
 import type { CSSProperties, MouseEventHandler } from 'react';
 import { ArrowUpRight, Plus, UsersRound } from 'lucide-react';
 import type { Project } from '../types';
+import ProjectPreview from './ProjectPreview';
 
 export function ProjectLink({ project, className = 'btn line' }: { project: Project; className?: string }) {
   return (
@@ -20,8 +21,7 @@ export function ProjectCredit({ project }: { project: Project }) {
   );
 }
 
-export default function ProjectCard({ project, index, onOpen }: { project: Project; index: number; onOpen: MouseEventHandler<HTMLButtonElement> }) {
-  const [width, height] = project.imageSize ?? [1344, 640];
+export default function ProjectCard({ project, index, onOpen, covered }: { project: Project; index: number; onOpen: MouseEventHandler<HTMLButtonElement>; covered: boolean }) {
   const short = project.title.split(' – ')[0];
   return (
     <>
@@ -46,12 +46,9 @@ export default function ProjectCard({ project, index, onOpen }: { project: Proje
             <ProjectLink project={project} />
           </div>
         </div>
-        <a className="project-media" href={project.link} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${short}`}>
-          <picture>
-            <source media="(max-width: 700px)" srcSet={project.preview} />
-            <img src={project.image} width={width} height={height} alt={`${short} preview`} loading="lazy" decoding="async" />
-          </picture>
-        </a>
+        <div className="project-media">
+          <ProjectPreview project={project} covered={covered} />
+        </div>
       </article>
     </>
   );

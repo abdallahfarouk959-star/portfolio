@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { PROJECTS } from '../data/projects';
 import ProjectCard, { ProjectCredit, ProjectLink } from './ProjectCard';
 import Dialog from './Dialog';
+import ProjectPreview from './ProjectPreview';
 
 const featured = PROJECTS.slice(0, 6);
 const more = PROJECTS.slice(featured.length);
@@ -9,6 +10,7 @@ const more = PROJECTS.slice(featured.length);
 export default function Projects() {
   const stack = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState<number | null>(null);
+  const [front, setFront] = useState(0);
   const open = (button: HTMLButtonElement, next: number) => {
     button.focus({ preventScroll: true });
     setIndex(next);
@@ -23,6 +25,9 @@ export default function Projects() {
     const draw = () => {
       frame = 0;
       const tops = panels.map(panel => panel.getBoundingClientRect().top);
+      // Sticky cards intersect the viewport even when the next card covers them.
+      const first = tops.filter(top => top <= innerHeight * .45).length - 1;
+      setFront(media.matches ? Math.max(first, 0) : 0);
       panels.slice(0, -1).forEach((card, i) => {
         const value = media.matches ? Math.min(1, Math.max(0, (innerHeight * .9 - tops[i + 1]) / (innerHeight * .9 - 140))) : 0;
         const progress = value.toFixed(3);
@@ -50,7 +55,7 @@ export default function Projects() {
     <section className="projects wrap" id="projects" aria-labelledby="projects-title">
       <h2 id="projects-title" className="sr">Featured work</h2>
       <div className="project-stack" ref={stack}>
-        {featured.map((project, i) => <ProjectCard key={project.id} project={project} index={i} onOpen={event => open(event.currentTarget, i)} />)}
+        {featured.map((project, i) => <ProjectCard key={project.id} project={project} index={i} covered={index !== null || i < front} onOpen={event => open(event.currentTarget, i)} />)}
       </div>
       <div className="more-builds">
         <h2>More builds</h2>
@@ -64,9 +69,9 @@ export default function Projects() {
               <button type="button" aria-haspopup="dialog" onClick={event => open(event.currentTarget, i + featured.length)} aria-label={`Details for ${project.title}`}>Details</button>
               <ProjectLink project={project} className="more-link" />
             </div>
-            <button type="button" className="thumb" aria-haspopup="dialog" onClick={event => open(event.currentTarget, i + featured.length)} aria-label={`View ${project.title}`}>
-              <img src={project.preview} alt="" loading="lazy" decoding="async" width="700" height="330" />
-            </button>
+            <div className="thumb">
+              <ProjectPreview project={project} covered={index !== null} onOpen={event => open(event.currentTarget, i + featured.length)} />
+            </div>
           </article>
         ))}
       </div>
@@ -75,9 +80,7 @@ export default function Projects() {
           <div className="case-study" key={selected.id}>
             <h3 id="dialog-name">{selected.title}</h3>
             <ProjectCredit project={selected} />
-            <a href={selected.link} target="_blank" rel="noopener noreferrer">
-              <img src={selected.image} alt={`View ${selected.title}`} />
-            </a>
+            <ProjectPreview project={selected} />
             <p>{selected.fullDesc}</p>
             <ul>{selected.tech.map(tool => <li key={tool}>{tool}</li>)}</ul>
             <ProjectLink project={selected} className="btn" />
