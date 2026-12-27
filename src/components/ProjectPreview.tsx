@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type MouseEventHandler } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEventHandler } from 'react';
 import { Pause, Play } from 'lucide-react';
 import type { Project } from '../types';
 
@@ -79,7 +79,8 @@ export default function ProjectPreview({ project, covered = false, onOpen }: Pro
   );
 
   return (
-    <div ref={frame} className="project-preview" dir={project.id === 'etqan' || project.id === 'dawai' ? 'rtl' : 'ltr'}>
+    <div ref={frame} className="project-preview" style={{ '--preview-ratio': width / height } as CSSProperties}
+      dir={project.id === 'etqan' || project.id === 'dawai' ? 'rtl' : 'ltr'}>
       {onOpen ? (
         <button type="button" aria-haspopup="dialog" onClick={onOpen} aria-label={`View ${project.title}`}>{media}</button>
       ) : (

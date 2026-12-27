@@ -20,21 +20,31 @@ export default function Projects() {
   useEffect(() => {
     const el = stack.current!;
     const panels = [...el.querySelectorAll<HTMLElement>('.project-card')];
-    const media = matchMedia('(min-width: 981px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)');
+    const media = matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
     const draw = () => {
       frame = 0;
       const tops = panels.map(panel => panel.getBoundingClientRect().top);
+      const stacked = getComputedStyle(panels[0]).position === 'sticky';
       // Sticky cards intersect the viewport even when the next card covers them.
       const first = tops.filter(top => top <= innerHeight * .45).length - 1;
-      setFront(media.matches ? Math.max(first, 0) : 0);
+      setFront(stacked ? Math.max(first, 0) : 0);
       panels.slice(0, -1).forEach((card, i) => {
-        const value = media.matches ? Math.min(1, Math.max(0, (innerHeight * .9 - tops[i + 1]) / (innerHeight * .9 - 140))) : 0;
+        const value = stacked ? Math.min(1, Math.max(0, (innerHeight * .9 - tops[i + 1]) / (innerHeight * .9 - 140))) : 0;
         const progress = value.toFixed(3);
         if (card.style.getPropertyValue('--progress') !== progress) card.style.setProperty('--progress', progress);
       });
     };
     const ask = () => { frame ||= requestAnimationFrame(draw); };
+    // If the window is unusually short, scroll the card's actions into view before pinning it.
+    const sizes = new ResizeObserver(entries => {
+      for (const { target } of entries) {
+        const card = target as HTMLElement;
+        card.style.setProperty('--card-height', `${card.offsetHeight}px`);
+      }
+      ask();
+    });
+    panels.forEach(card => sizes.observe(card));
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) { draw(); window.addEventListener('scroll', ask, { passive: true }); }
       else window.removeEventListener('scroll', ask);
@@ -44,6 +54,7 @@ export default function Projects() {
     media.addEventListener('change', ask);
     return () => {
       observer.disconnect();
+      sizes.disconnect();
       window.removeEventListener('resize', ask);
       window.removeEventListener('scroll', ask);
       media.removeEventListener('change', ask);

@@ -6,12 +6,14 @@ export default function WorkTurn() {
   useEffect(() => {
     const el = stage.current!;
     const word = el.querySelector('span')!;
-    const media = matchMedia('(min-width: 901px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)');
+    const media = matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
     const draw = () => {
       frame = 0;
       const rect = el.getBoundingClientRect();
-      const t = media.matches ? Math.min(1, Math.max(0, -rect.top / (rect.height - innerHeight))) : 0;
+      // CSS gives the sticky word a scroll track only in the animated layout.
+      const travel = rect.height - word.parentElement!.offsetHeight;
+      const t = travel > 1 ? Math.min(1, Math.max(0, -rect.top / travel)) : 0;
       const scale = Math.exp(Math.log(47) * Math.pow(Math.min(1, t * 1.28), 1.65));
       word.style.transform = `translateX(${-31.8 * (1 - 1 / scale)}%) scale(${scale})`;
       word.style.setProperty('--paper-fade', String(Math.min(1, Math.max(0, (.79 - t) / .36))));
