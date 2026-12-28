@@ -9,8 +9,9 @@
   transform-origin: 81.8% 50%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .work-turn { height: 210svh; margin-bottom: -30svh; }
-  .work-turn > div { position: sticky; top: 0; height: 100svh; }
+  /* Reserve a full viewport after the zoom, even with mobile browser bars hidden. */
+  .work-turn { --zoom-travel: 110svh; height: calc(100lvh + var(--zoom-travel)); }
+  .work-turn > div { position: sticky; top: 0; height: 100lvh; }
   html:not([data-theme='dark']) .work-turn span { opacity: var(--paper-fade, 1); }
   html[data-theme='dark'] .work-turn span { opacity: var(--night-fade, 1); }
   html[data-theme='dark'] .work-turn[data-tone='paper'] span { color: #162b3d; }
@@ -203,8 +204,7 @@ a.project-credit:hover { text-decoration-thickness: 2px; }
   .work-turn > div { height: clamp(240px, 65vw, 400px); }
 }
 @media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
-  .work-turn { height: 162svh; margin-bottom: -40svh; }
-  .work-turn > div { height: 86svh; }
+  .work-turn { --zoom-travel: 76svh; }
   /* Equal rows keep the previous card from peeking out below a shorter one. */
   .project-stack { grid-auto-rows: 1fr; gap: clamp(44px, 9svh, 92px); }
   .project-card {
