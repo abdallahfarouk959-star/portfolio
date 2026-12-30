@@ -125,5 +125,8 @@ self.onmessage = ({ data }: MessageEvent<{ canvas: OffscreenCanvas; first: Groun
   if (!draw) return postMessage('fallback');
   draw(data.first);
   postMessage('ready');
-  self.onmessage = ({ data }: MessageEvent<GroundFrame>) => draw(data);
+  self.onmessage = ({ data }: MessageEvent<GroundFrame>) => {
+    draw(data);
+    postMessage('drawn');
+  };
 };

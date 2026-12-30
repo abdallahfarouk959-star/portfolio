@@ -16,8 +16,11 @@ function startTerrain(host: HTMLDivElement) {
   let width = 0, height = 0, heroHeight = 0;
   let frame = 0, last = 0, previousScroll = -1, slow = 0, time = 3;
   let x = 0, y = 0, toX = 0, toY = 0, lift = 0, target = 0;
-  let budget = 1_150_000;
+  let budget = 760_000;
   let disposed = false;
+  let inFlight = false;
+  let pending = false;
+  let sentAt = 0;
 
   const read = (): GroundFrame => {
     const dark = root.dataset.theme === 'dark';
@@ -44,14 +47,20 @@ function startTerrain(host: HTMLDivElement) {
     };
   };
   const schedule = () => {
+    pending = true;
     if (!frame && !disposed && !document.hidden) frame = requestAnimationFrame(tick);
   };
   const tick = (now: number) => {
     frame = 0;
+    // Keep only the latest view, rather than piling up expensive GPU frames
+    // behind a fast trackpad or the cursor crew's compositor animations.
+    if (inFlight) return;
+    if (now - sentAt < 32) { schedule(); return; }
+    pending = false;
     const dt = Math.min(.05, (now - last) / 1000);
     if (scrollY !== previousScroll && now - last < 160) {
-      slow = Math.max(0, slow + (dt > .03 ? 1 : -.5));
-      if (slow >= 7 && budget > 600_000) {
+      slow = Math.max(0, slow + (dt > .045 ? 1 : -.5));
+      if (slow >= 7 && budget > 400_000) {
         budget *= .7;
         slow = 0;
       }
@@ -63,6 +72,8 @@ function startTerrain(host: HTMLDivElement) {
     lift += (target - lift) * ease;
     x += (toX - x) * ease;
     y += (toY - y) * ease;
+    sentAt = now;
+    inFlight = true;
     worker.postMessage(read());
     if (Math.abs(target - lift) > .004 || Math.abs(x - toX) + Math.abs(y - toY) > .45) schedule();
   };
@@ -86,6 +97,7 @@ function startTerrain(host: HTMLDivElement) {
   const stop = () => {
     if (disposed) return;
     disposed = true;
+    clearTimeout(startup);
     cancelAnimationFrame(frame);
     observer.disconnect();
     removeEventListener('af-theme', schedule);
@@ -100,10 +112,17 @@ function startTerrain(host: HTMLDivElement) {
   };
   worker.onerror = stop;
   worker.onmessage = ({ data }) => {
-    if (data !== 'ready') return stop();
-    if (!disposed) root.dataset.ground = 'on';
+    if (data !== 'ready' && data !== 'drawn') return stop();
+    if (data === 'ready' && !disposed) {
+      root.dataset.ground = 'on';
+      clearTimeout(startup);
+    }
+    inFlight = false;
+    if (pending) schedule();
   };
+  const startup = window.setTimeout(stop, 2400);
   layout();
+  inFlight = true;
   worker.postMessage({ canvas: offscreen, first: read() }, [offscreen]);
   observer.observe(host);
   bands.forEach(el => observer.observe(el));
@@ -124,15 +143,21 @@ export default function Ground() {
     const update = () => {
       stop?.();
       delete document.documentElement.dataset.ground;
+      if (document.documentElement.dataset.motion === 'calm') {
+        document.documentElement.dataset.ground = 'fallback';
+        return;
+      }
       if (!media.matches) return;
       try { stop = startTerrain(ref.current!); }
       catch { document.documentElement.dataset.ground = 'fallback'; }
     };
     const initial = requestAnimationFrame(update);
     media.addEventListener('change', update);
+    window.addEventListener('af-motion-budget', update);
     return () => {
       cancelAnimationFrame(initial);
       media.removeEventListener('change', update);
+      window.removeEventListener('af-motion-budget', update);
       stop?.();
       delete document.documentElement.dataset.ground;
     };

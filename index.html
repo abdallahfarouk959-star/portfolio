@@ -26,8 +26,7 @@
       } catch {}
       // Replay on home visits, including reloads in the same tab. Deep links go straight to their section.
       const home = !location.hash || location.hash === '#hero';
-      const mobile = matchMedia('(pointer: coarse), (max-width: 900px)').matches;
-      if (home && (mobile || !matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      if (home && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const root = document.documentElement;
         root.dataset.intro = 'play';
         addEventListener('click', e => {
@@ -35,10 +34,10 @@
         }, { once: true });
         // If the app bundle fails, never leave the page behind the intro.
         setTimeout(() => {
-          if (!document.hidden && !document.querySelector('.site')?.inert && root.dataset.intro === 'play') {
-            delete root.dataset.intro;
-          }
-        }, 5000);
+          delete root.dataset.intro;
+          const site = document.querySelector('.site');
+          if (site) site.inert = false;
+        }, 3200);
       }
     </script>
   </head>

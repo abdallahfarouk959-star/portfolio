@@ -10,6 +10,7 @@ import Experience from './components/Experience';
 import Projects from './components/Projects';
 import Contact from './components/Contact';
 import WorkTurn from './components/WorkTurn';
+import CursorCrew from './components/CursorCrew';
 
 export default function App() {
   const [intro, setIntro] = useState(true);
@@ -42,6 +43,7 @@ export default function App() {
         <Contact />
         {!intro && <Ground />}
       </div>
+      <CursorCrew />
     </>
   );
 }

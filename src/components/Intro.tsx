@@ -1,102 +1,61 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect } from 'react';
 import { markPath } from '../effects/mark';
-import type { IntroRequest } from '../effects/intro';
 
 export default function Intro({ onFinish }: { onFinish: () => void }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const layer = useRef<HTMLDivElement>(null);
+  const finish = useCallback(() => {
+    delete document.documentElement.dataset.intro;
+    const site = document.querySelector<HTMLElement>('.site');
+    if (site) site.inert = false;
+    onFinish();
+  }, [onFinish]);
 
   useEffect(() => {
     const root = document.documentElement;
     if (root.dataset.intro !== 'play') {
-      onFinish();
+      finish();
       return;
     }
     const site = document.querySelector<HTMLElement>('.site')!;
     site.inert = true;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const mobile = matchMedia('(pointer: coarse), (max-width: 900px)').matches;
-    let worker: Worker | undefined;
-    let ended = false;
-    let frame = 0;
-    const finish = () => {
-      if (ended) return;
-      ended = true;
-      delete root.dataset.intro;
-      site.inert = false;
-      onFinish();
-    };
+    if (reduced.matches || document.hidden) {
+      finish();
+      return;
+    }
     const reveal = () => {
-      if (ended || !root.dataset.intro) return finish();
+      if (!root.dataset.intro) return finish();
       root.dataset.intro = 'reveal';
       site.inert = false;
-      layer.current?.classList.add('opening');
     };
-
-    let revealTimer = 0;
-    let endTimer = 0;
-    const start = () => {
-      if (document.hidden || ended) return;
-      document.removeEventListener('visibilitychange', start);
-      if (root.dataset.intro !== 'play') return finish();
-      // Start on a visible frame so a background tab or a slow network can't consume the intro.
-      frame = requestAnimationFrame(() => {
-        if (ended || !canvas.current) return;
-        if (reduced.matches) {
-          endTimer = window.setTimeout(finish, 850);
-          return;
-        }
-        const started = performance.now();
-        const opening = mobile ? 1530 : 1280;
-        revealTimer = window.setTimeout(reveal, opening);
-        endTimer = window.setTimeout(finish, opening + 1010);
-        if (typeof canvas.current.transferControlToOffscreen !== 'function') return;
-        try {
-          worker = new Worker(new URL('../effects/intro.ts', import.meta.url), { type: 'module' });
-          const offscreen = canvas.current.transferControlToOffscreen();
-          const request: IntroRequest = {
-            canvas: offscreen, width: innerWidth, height: innerHeight, dpr: devicePixelRatio,
-            dark: root.dataset.theme === 'dark', started: performance.timeOrigin + started, mobile,
-          };
-          worker.onmessage = () => {
-            if (!ended && root.dataset.intro === 'play') layer.current?.classList.add('live');
-          };
-          worker.onerror = () => layer.current?.classList.remove('live');
-          worker.postMessage(request, [offscreen]);
-        } catch {
-          worker?.terminate(); // Keep the CSS version if a graphics worker cannot start.
-        }
-      });
-    };
-    document.addEventListener('visibilitychange', start);
-    start();
+    // No shader compilation or transferred canvas on the critical path. The
+    // metallic monogram is an SVG with compositor-only opacity/transform motion.
+    const revealTimer = window.setTimeout(reveal, 980);
+    const endTimer = window.setTimeout(finish, 1440);
     const skipKey = (event: KeyboardEvent) => {
-      if (!['Tab', 'Shift', 'Meta', 'Alt', 'Control'].includes(event.key)) finish();
+      if (!['Shift', 'Meta', 'Alt', 'Control'].includes(event.key)) finish();
     };
+    const visibility = () => { if (document.hidden) finish(); };
     window.addEventListener('keydown', skipKey);
     window.addEventListener('wheel', finish, { passive: true });
+    window.addEventListener('touchstart', finish, { passive: true });
     window.addEventListener('hashchange', finish);
+    document.addEventListener('visibilitychange', visibility);
     reduced.addEventListener('change', finish);
     return () => {
-      ended = true;
       site.inert = false;
       clearTimeout(revealTimer);
       clearTimeout(endTimer);
-      cancelAnimationFrame(frame);
-      worker?.terminate();
-      document.removeEventListener('visibilitychange', start);
       window.removeEventListener('keydown', skipKey);
       window.removeEventListener('wheel', finish);
+      window.removeEventListener('touchstart', finish);
       window.removeEventListener('hashchange', finish);
+      document.removeEventListener('visibilitychange', visibility);
       reduced.removeEventListener('change', finish);
     };
-  }, [onFinish]);
+  }, [finish]);
 
   return (
-    <div className="intro" ref={layer} onClick={() => {
-      delete document.documentElement.dataset.intro;
-      onFinish();
-    }}>
+    <div className="intro" onClick={finish}>
       <svg viewBox="-1 -1 40 22" aria-hidden="true">
         <defs>
           <linearGradient id="tile" x2="0.2" y2="1">
@@ -115,8 +74,8 @@ export default function Intro({ onFinish }: { onFinish: () => void }) {
         <path d={markPath} fill="url(#tile)" />
         <path d={markPath} fill="url(#grooves)" />
       </svg>
-      <canvas ref={canvas} aria-hidden="true" />
-      <button type="button">Skip intro</button>
+      <p className="intro-caption" aria-hidden="true">Abdallah Farouk <span>Full-Stack Developer</span></p>
+      <button type="button" onClick={finish}>Skip intro</button>
     </div>
   );
 }

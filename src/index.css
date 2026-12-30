@@ -4,6 +4,7 @@
 @import './styles/work.css';
 @import './styles/credentials.css';
 @import './styles/contact.css';
+@import './styles/cursor-build.css';
 
 @font-face {
   font-family: 'AF Display';
