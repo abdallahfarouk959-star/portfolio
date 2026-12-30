@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronDown, GraduationCap, BriefcaseBusiness } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, GraduationCap, BriefcaseBusiness, Presentation } from 'lucide-react';
 import { achievements, currentRoles, internshipDetails as internship } from '../data/profile';
 
 export default function Experience() {
@@ -44,13 +44,18 @@ export default function Experience() {
       <section id="achievements" className="wrap awards section" aria-labelledby="awards-title">
         <h2 id="awards-title">Achievements</h2>
         <div className="honors">
-          {achievements.map(({ rank, title, event, text, projectId }) => (
+          {achievements.map(({ rank, title, event, text, projectId, certificateImage }) => (
             <article key={title}>
-              <span className="medal">{rank}<small>place</small></span>
+              <span className="medal">
+                {rank ? <>{rank}<small>place</small></> : <><Presentation size={52} aria-hidden="true" /><small>speaker</small></>}
+              </span>
               <div>
                 <h3>{title}</h3>
                 <p className="organizer">{event}</p>
                 <p className="quiet">{text}</p>
+                {certificateImage && (
+                  <a className="award-project" href={certificateImage} target="_blank" rel="noopener noreferrer">View certificate <ArrowUpRight size={17} aria-hidden="true" /></a>
+                )}
                 {projectId && (
                   <a className="award-project" href={`#work-${projectId}`}>View project <ArrowUpRight size={17} aria-hidden="true" /></a>
                 )}

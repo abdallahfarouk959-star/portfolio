@@ -21,8 +21,16 @@ import certificate2Small from '../assets/web/certificates/cloud.webp';
 import introToHtmlCssJsSmall from '../assets/web/certificates/html.webp';
 import javaCertSmall from '../assets/web/certificates/java.webp';
 import ragHackathonSmall from '../assets/web/certificates/rag.webp';
+import ieeeWorkshop from '../assets/Certeficates/ieee-front-end-workshop.webp';
+import ieeeWorkshopSmall from '../assets/web/certificates/ieee-front-end-workshop.webp';
 
 export const CERTIFICATES: Certificate[] = [
+  {
+    title: "Web Development Mentor - Unlock the Unknown",
+    issuer: "IEEE Aswan Student Branch",
+    image: ieeeWorkshop,
+    preview: ieeeWorkshopSmall,
+  },
   {
     title: "Artificial Intelligence (AI)",
     issuer: "NTI / Huawei Egyptian Talent Academy",

@@ -1,5 +1,6 @@
 import ieeeLogo from '../assets/web/ieee-aswan.webp';
 import gdgLogo from '../assets/web/gdg-aswan.webp';
+import ieeeWorkshop from '../assets/Certeficates/ieee-front-end-workshop.webp';
 
 export const profile = {
   first: 'Abdallah',
@@ -17,11 +18,17 @@ export const navigation = [
   { id: 'skills', label: 'Skills' },
   { id: 'projects', label: 'Work' },
   { id: 'experience', label: 'Experience' },
-  { id: 'achievements', label: 'Awards' },
+  { id: 'achievements', label: 'Achievements' },
   { id: 'certificates', label: 'Certificates' },
 ];
 
 export const achievements = [
+  {
+    title: 'Front-End Workshop Speaker',
+    event: 'Unlock the Unknown · IEEE Aswan Student Branch',
+    text: 'I taught HTML, CSS, and JavaScript as a web development mentor at IEEE Aswan\'s Unlock the Unknown workshop, helping students explore front-end development and take their first steps in the field. Sharing what I know with students was a meaningful milestone in my own journey as a developer.',
+    certificateImage: ieeeWorkshop,
+  },
   {
     rank: '1st',
     title: 'AI Track',
