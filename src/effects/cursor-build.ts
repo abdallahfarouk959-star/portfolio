@@ -10,19 +10,18 @@ type Line = { left: number; top: number; width: number; height: number };
 type Task = { item: Item; start: number; duration: number; lines: Line[]; box: DOMRect; scaleX: number; scaleY: number };
 type Member = { node: HTMLElement; pointer: HTMLElement; selection: HTMLElement; caret: HTMLElement; x: number; y: number; task?: Task };
 
-// Target content, not its layout containers: sticky cards, grids and the WORK zoom
-// retain their original geometry. No text is split, cloned or removed from React.
+// Leave the WORK zoom and all projects out of both lists so fast scrolling
+// never leaves a project waiting for a cursor to reveal it.
 const DRAW = [
   '.portrait', '.hero-actions', '.about-lower dl > div', '.about-lower > .row',
-  '.skill-group ul', '.skill-example', '.project-card header', '.project-info .row',
-  '.project-info > .project-credit', '.project-media', '.more-builds article',
+  '.skill-group ul', '.skill-example',
   '.sheet', '.honors article', '.gallery > li', '.project-form', '.direct > a',
   '.social-links > li', '.footer-meta', '.signature',
 ].join(',');
 const TYPE = [
   '.hero-title > span', '.role', '.pitch', '.statement', '.biography > p',
   '#skills > h2', '.skill-intro', '.skill-group > h3', '.skill-group > p',
-  '.project-info > p', '.more-builds > h2', '#experience > h2',
+  '#experience > h2',
   '#achievements > h2', '#certificates > h2', '#contact > h2', '.direct > p',
 ].join(',');
 
